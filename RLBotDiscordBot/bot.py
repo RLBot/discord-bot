@@ -20,7 +20,9 @@ class RLBotDiscordBot(commands.Bot):
         self.settings = load_settings()
 
         intents = nextcord.Intents.default()
-        intents.message_content = True
+        # Discord denied the Message Content intent review for this app.
+        # Requesting it causes the gateway to close with code 4014.
+        intents.message_content = False
         activity = nextcord.Game(name=DEFAULT_STATUS_MESSAGE)
         super().__init__(command_prefix='!', activity=activity, intents=intents)
 
