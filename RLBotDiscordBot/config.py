@@ -8,3 +8,5 @@ GUILDS = list(filter(lambda x: x, [
     348658686962696195,  # The RLBot server
     int(os.getenv('TEST_GUILD') or '0'),  # Optional test server
 ]))
+# Private application commands can only run in this channel (or its threads).
+BOT_COMMANDS_CHANNEL_NAME = "discord-bots"

@@ -1,8 +1,10 @@
 import logging
 
 import nextcord
+from nextcord.errors import ApplicationCheckFailure
 from nextcord.ext import commands
 
+from command_access import check_private_command_channel
 from config import TOKEN
 from settings import load_settings, save_settings, SETTINGS_KEY_COMMANDS, DEFAULT_STATUS_MESSAGE
 
@@ -25,6 +27,7 @@ class RLBotDiscordBot(commands.Bot):
         intents.message_content = False
         activity = nextcord.Game(name=DEFAULT_STATUS_MESSAGE)
         super().__init__(command_prefix='!', activity=activity, intents=intents)
+        self.add_application_command_check(check_private_command_channel)
 
         self.logger = logging.getLogger(__name__)
         self.remove_command('help')
@@ -62,6 +65,14 @@ class RLBotDiscordBot(commands.Bot):
         if isinstance(error, commands.CommandNotFound):
             return
         self.logger.exception(error)
+
+    async def on_application_command_error(self, interaction, error: Exception):
+        if isinstance(error, ApplicationCheckFailure):
+            return
+        self.logger.error(
+            "Error in application command",
+            exc_info=(type(error), error, error.__traceback__),
+        )
 
     def save_and_reload_settings(self):
         save_settings(self.settings)
