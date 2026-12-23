@@ -70,7 +70,7 @@ class AdminCommands(commands.Cog):
 
         await interaction.followup.send('Settings updated')
 
-    @nextcord.slash_command(name="command_list", description="List every '!' command")
+    @nextcord.slash_command(name="command_list", description="List every '!' command", guild_ids=GUILDS)
     async def command_list(self, interaction: Interaction):
         await interaction.response.defer()
         commands_list: list = list(self.bot.settings.setdefault(SETTINGS_KEY_COMMANDS, {}).keys())
