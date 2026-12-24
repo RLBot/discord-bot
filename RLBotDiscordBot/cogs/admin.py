@@ -21,37 +21,6 @@ class AdminCommands(commands.Cog):
         self.bot.save_and_reload_settings()
         await interaction.followup.send(f'Log channel set to {channel.mention}')
 
-    @nextcord.slash_command(name="command_add", description="Adds a command!", guild_ids=GUILDS)
-    async def add_command(self, interaction: Interaction, name: str, output: str):
-        await interaction.response.defer()
-        name = name.lower()
-        exists = name in self.bot.settings.setdefault(SETTINGS_KEY_COMMANDS, {})
-
-        if exists:
-            previous_out = self.bot.settings[SETTINGS_KEY_COMMANDS][name]
-
-        self.bot.settings[SETTINGS_KEY_COMMANDS][name] = output
-        self.bot.save_and_reload_settings()
-
-        if exists:
-            edited_text = 'Previous output:\n' + previous_out + '\nCommand edited.'
-            await interaction.followup.send(edited_text)
-        else:
-            await interaction.followup.send(f'Command added: {name}\nOutput:\n{output}')
-
-    @nextcord.slash_command(name="command_del", description="Deletes a command!", guild_ids=GUILDS)
-    async def del_command(self, interaction: Interaction, name: str):
-        await interaction.response.defer()
-        name = name.lower()
-        if name in self.bot.settings.setdefault(SETTINGS_KEY_COMMANDS, {}):
-            deleted_text = f'Command deleted: {name}\nPrevious output:\n{self.bot.settings[SETTINGS_KEY_COMMANDS][name]}'
-
-            del self.bot.settings[SETTINGS_KEY_COMMANDS][name]
-            self.bot.save_and_reload_settings()
-
-            await interaction.followup.send(deleted_text)
-            return
-        await interaction.followup.send(f"No command named {name} found!")
 
     @nextcord.slash_command(name="settings_get", description="Get the settings for the bot!", guild_ids=GUILDS)
     async def give_settings(self, interaction: Interaction):
@@ -69,15 +38,6 @@ class AdminCommands(commands.Cog):
         self.bot.settings = load_settings()
 
         await interaction.followup.send('Settings updated')
-
-    @nextcord.slash_command(name="command_list", description="List every '!' command", guild_ids=GUILDS)
-    async def command_list(self, interaction: Interaction):
-        await interaction.response.defer()
-        commands_list: list = list(self.bot.settings.setdefault(SETTINGS_KEY_COMMANDS, {}).keys())
-        commands_list.sort()
-        all_commands = '\n'.join(commands_list)
-
-        await interaction.followup.send(all_commands)
 
     @nextcord.slash_command(name="whitelist_domain", description="Whitelist a given domain (blank to list all domains)", guild_ids=GUILDS)
     async def whitelist_domain(self, interaction: Interaction, domain: str = None):

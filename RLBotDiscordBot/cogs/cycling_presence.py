@@ -2,11 +2,13 @@ import datetime
 import random
 
 import nextcord
+from nextcord import Interaction, SlashOption
 from nextcord.ext import commands, tasks
+from rapidfuzz import process, fuzz
 
 from bot import RLBotDiscordBot
 from config import GUILDS
-from settings import SETTINGS_KEY_STATUE_MESSAGE_LIST, DEFAULT_STATUS_MESSAGE
+from settings import SETTINGS_KEY_STATUS_MESSAGE_LIST, DEFAULT_STATUS_MESSAGE
 
 
 class CyclingPresenceCog(commands.Cog):
@@ -14,39 +16,53 @@ class CyclingPresenceCog(commands.Cog):
         self.bot = bot
         self.update_presence.start()
 
-    @nextcord.slash_command(name="presence_list", description="Lists all presence activities", guild_ids=GUILDS)
-    async def presence_list(self, interaction: nextcord.Interaction):
-        await interaction.response.defer()
-        statuses = self.bot.settings.setdefault(SETTINGS_KEY_STATUE_MESSAGE_LIST, [])
-        if len(statuses) == 0:
-            await interaction.followup.send("There are no presence activities. Use `/presence_add` to add some.")
-        else:
-            msg = f"**All presence activities:**\n" + "\n".join(statuses)
-            await interaction.followup.send(msg)
+    @nextcord.slash_command(name="presence", description="FAQ command group", guild_ids=GUILDS)
+    async def presence(self, interaction: Interaction): pass
 
-    @nextcord.slash_command(name="presence_add", description="Add a presence", guild_ids=GUILDS)
-    async def presence_add(self, interaction: nextcord.Interaction, activity: str):
+    @presence.subcommand(name="add", description="Add a presence")
+    async def add(self, interaction: nextcord.Interaction, activity: str = SlashOption(name="activity", description="The presence to add")):
         await interaction.response.defer()
 
-        self.bot.settings.setdefault(SETTINGS_KEY_STATUE_MESSAGE_LIST, []).append(activity.strip())
+        self.bot.settings.setdefault(SETTINGS_KEY_STATUS_MESSAGE_LIST, []).append(activity.strip())
         self.bot.save_and_reload_settings()
 
         await interaction.followup.send("Added presence: " + activity)
 
-    @nextcord.slash_command(name="presence_del", description="Delete a presence", guild_ids=GUILDS)
-    async def presence_del(self, interaction: nextcord.Interaction, activity: str):
+    @presence.subcommand(name="delete", description="Delete a presence")
+    async def delete(self, interaction: nextcord.Interaction, activity: str):
         await interaction.response.defer()
 
-        activities = self.bot.settings.setdefault(SETTINGS_KEY_STATUE_MESSAGE_LIST, [])
+        activities = self.bot.settings.setdefault(SETTINGS_KEY_STATUS_MESSAGE_LIST, [])
         exists = activity in activities
         updated_activities = list(filter(lambda a: a != activity, activities))
-        self.bot.settings[SETTINGS_KEY_STATUE_MESSAGE_LIST] = updated_activities
+        self.bot.settings[SETTINGS_KEY_STATUS_MESSAGE_LIST] = updated_activities
 
         if exists:
             self.bot.save_and_reload_settings()
             await interaction.followup.send("Deleted presence: " + activity)
         else:
             await interaction.followup.send("Presence was not found and could not be deleted.")
+
+    @delete.on_autocomplete("activity")
+    async def presence_autocomplete(self, interaction: nextcord.Interaction, current: str):
+        statuses = self.bot.settings.setdefault(SETTINGS_KEY_STATUS_MESSAGE_LIST, [])
+
+        if not current:
+            await interaction.response.send_autocomplete(statuses[:25])
+            return
+
+        matches = process.extract(
+            current,
+            statuses,
+            scorer=fuzz.WRatio,
+            limit=25,
+            score_cutoff=50,
+        )
+
+        suggestions = [match for match in matches]
+        await interaction.response.send_autocomplete(suggestions)
+    
+        
 
     @tasks.loop(seconds=300, reconnect=True)  # Runs every X seconds
     async def update_presence(self):
@@ -82,7 +98,7 @@ class CyclingPresenceCog(commands.Cog):
                     return
 
         # Use one from the list
-        activities = self.bot.settings.setdefault(SETTINGS_KEY_STATUE_MESSAGE_LIST, [])
+        activities = self.bot.settings.setdefault(SETTINGS_KEY_STATUS_MESSAGE_LIST, [])
         if len(activities) > 0:
             activity = random.choice(activities)
             await self.bot.change_presence(activity=nextcord.Game(activity))
