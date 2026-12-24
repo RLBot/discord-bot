@@ -5,25 +5,25 @@ from config import BOT_COMMANDS_CHANNEL_NAME
 
 PRIVATE_COMMANDS = frozenset(
     {
-        # Admin
+        # Admin / settings
         "log_channel_set",
-        "command_add",
-        "command_del",
-        "command_list",
         "settings_get",
         "settings_set",
         "whitelist_domain",
+        # Tags (formerly command_*)
+        "tag add",
+        "tag delete",
         # FAQ
-        "faq_channel_set",
-        "faq_add",
-        "faq_edit",
-        "faq_del",
-        "faq_swap",
-        "faq_refresh",
+        "faq set",
+        "faq add",
+        "faq edit",
+        "faq delete",
+        "faq swap",
+        "faq refresh",
         # Presence
-        "presence_list",
-        "presence_add",
-        "presence_del",
+        "presence list",
+        "presence add",
+        "presence delete",
         # Anti-scam
         "anti_scam",
     }

@@ -1,5 +1,9 @@
 import os
 
+from dotenv import load_dotenv as load_env
+
+load_env()
+
 TOKEN = os.getenv('TOKEN')
 GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY')
 # RLBot is a public Discord bot, but this ensures some admin commands

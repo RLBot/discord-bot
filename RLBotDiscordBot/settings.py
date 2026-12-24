@@ -2,13 +2,13 @@ import json
 
 from pathlib import Path
 
-SETTINGS_PATH = Path(__file__).parent / 'settings.json'
+SETTINGS_PATH = Path(__file__).parent / 'settings_old.json'
 
 SETTINGS_KEY_COMMANDS = "commands"
 SETTINGS_KEY_ADMIN_CHANNEL = "admin_channel"
 SETTINGS_KEY_LOG_CHANNEL = "log_channel"
 SETTINGS_KEY_CLIPS_CHANNEL = "clips_channel"
-SETTINGS_KEY_STATUE_MESSAGE_LIST = "status_messages"
+SETTINGS_KEY_STATUS_MESSAGE_LIST = "status_messages"
 SETTINGS_KEY_WHITELISTED_CLIPS_DOMAINS = "whitelisted_clips_domains"
 SETTINGS_KEY_FAQ_CHANNEL = "faq_channel"
 SETTINGS_KEY_FAQ_CONTENT = "faqs"

@@ -14,6 +14,7 @@ initial_extensions = (
     'cogs.cycling_presence',
     'cogs.faq',
     'cogs.anti_scam',
+    'cogs.tag',
 )
 
 
@@ -41,25 +42,6 @@ class RLBotDiscordBot(commands.Bot):
 
     async def on_ready(self):
         self.logger.info(f'{self.user} online! (ID: {self.user.id})')
-
-    async def on_message(self, message):
-        if not message.author.bot:
-            await self.process_commands(message)
-
-            # We find the longest command mentioned to allow some commands to be prefixes of others.
-            # E.g. assume we have two commands !league and !leagueranks, the message "!leagueranks" should
-            # trigger !leagueranks and not !league
-            longest_found_cmd = None
-            for command in self.settings.setdefault(SETTINGS_KEY_COMMANDS, {}):
-                if longest_found_cmd is None or len(command) > len(longest_found_cmd):
-                    string_divided = message.content.lower().split()
-                    for triggers in string_divided:
-                        if triggers.startswith(command):
-                            longest_found_cmd = command
-                            break
-            if longest_found_cmd is not None:
-                await message.channel.send(self.settings[SETTINGS_KEY_COMMANDS][longest_found_cmd])
-                return
 
     async def on_command_error(self, ctx, error: Exception):
         if isinstance(error, commands.CommandNotFound):
