@@ -10,6 +10,7 @@ from settings import load_settings, save_settings, SETTINGS_KEY_COMMANDS, DEFAUL
 
 initial_extensions = (
     'cogs.admin',
+    'cogs.cmd',
     'cogs.calendar',
     'cogs.cycling_presence',
     'cogs.faq',
